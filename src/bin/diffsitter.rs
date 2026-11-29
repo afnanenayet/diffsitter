@@ -176,7 +176,8 @@ fn print_shell_completion(shell: clap_complete::Shell) {
 fn main() -> Result<()> {
     // Set up a panic handler that will yield more human-readable errors.
     #[cfg(panic = "unwind")]
-    setup_panic!();
+    // The crate has no `homepage` key, so point crash reports at the repository.
+    setup_panic!(human_panic::metadata!().homepage(env!("CARGO_PKG_REPOSITORY")));
 
     #[cfg(feature = "better-build-info")]
     shadow!(build);

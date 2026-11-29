@@ -8,7 +8,7 @@ diffsitter is an AST-based diff tool written in Rust. It uses tree-sitter to par
 
 ## Prerequisites
 
-- **Rust toolchain** (MSRV: 1.85.1, edition 2024) — install via [rustup](https://rustup.rs/)
+- **Rust toolchain** (MSRV: 1.100.1, edition 2024) — install via [rustup](https://rustup.rs/)
 - **C99+ and C++14+ compiler** — needed to compile tree-sitter grammars (Apple Clang, GCC, or LLVM)
 - **Git submodules** must be initialized: `git submodule update --init --recursive`
 - **cargo-nextest** — test runner used in CI: `cargo install cargo-nextest`

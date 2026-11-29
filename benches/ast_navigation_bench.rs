@@ -1,6 +1,7 @@
-use criterion::{Criterion, black_box, criterion_group, criterion_main};
+use criterion::{Criterion, criterion_group, criterion_main};
 use libdiffsitter::ast_navigation::{self, NavigationDirection, ParseCache};
 use libdiffsitter::parse::{self, GrammarConfig};
+use std::hint::black_box;
 use std::path::{Path, PathBuf};
 
 fn fixture_path(relative: &str) -> PathBuf {

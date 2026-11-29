@@ -425,10 +425,10 @@ pub fn list_symbols(
     language: &Language,
     language_name: &str,
 ) -> Vec<SymbolInfo> {
-    if let Some(query_src) = symbol_query_for_language(language_name) {
-        if let Ok(matches) = run_query(tree, text, language, query_src) {
-            return symbols_from_matches(&matches, text, tree);
-        }
+    if let Some(query_src) = symbol_query_for_language(language_name)
+        && let Ok(matches) = run_query(tree, text, language, query_src)
+    {
+        return symbols_from_matches(&matches, text, tree);
     }
     // Fallback: iterate root named children.
     symbols_from_root_children(tree, text)
@@ -502,12 +502,10 @@ fn find_name_in_node(tree: &Tree, text: &str, info: &NodeInfo) -> String {
     if let Some(node) = tree
         .root_node()
         .descendant_for_point_range(point_start, point_end)
+        && let Some(name_node) = node.child_by_field_name("name")
+        && let Ok(name_text) = name_node.utf8_text(text.as_bytes())
     {
-        if let Some(name_node) = node.child_by_field_name("name") {
-            if let Ok(name_text) = name_node.utf8_text(text.as_bytes()) {
-                return name_text.to_string();
-            }
-        }
+        return name_text.to_string();
     }
     String::new()
 }
@@ -615,28 +613,28 @@ pub fn get_children_of(
         .ok_or_else(|| NavigationError::SymbolNotFound(parent_name.to_string()))?;
 
     // Try the query-based approach with the cursor scoped to the parent node's byte range.
-    if let Some(query_src) = symbol_query_for_language(language_name) {
-        if let Ok(query) = Query::new(language, query_src) {
-            let mut cursor = QueryCursor::new();
-            cursor.set_byte_range(parent_node.start_byte()..parent_node.end_byte());
-            let capture_names = query.capture_names();
-            let mut match_results = Vec::new();
-            collect_query_matches(
-                &query,
-                &mut cursor,
-                tree,
-                text,
-                capture_names,
-                &mut match_results,
-            );
-            let child_symbols: Vec<SymbolInfo> = symbols_from_matches(&match_results, text, tree)
-                .into_iter()
-                // Exclude the parent itself.
-                .filter(|s| s.name != parent_name)
-                .collect();
-            if !child_symbols.is_empty() {
-                return Ok(child_symbols);
-            }
+    if let Some(query_src) = symbol_query_for_language(language_name)
+        && let Ok(query) = Query::new(language, query_src)
+    {
+        let mut cursor = QueryCursor::new();
+        cursor.set_byte_range(parent_node.start_byte()..parent_node.end_byte());
+        let capture_names = query.capture_names();
+        let mut match_results = Vec::new();
+        collect_query_matches(
+            &query,
+            &mut cursor,
+            tree,
+            text,
+            capture_names,
+            &mut match_results,
+        );
+        let child_symbols: Vec<SymbolInfo> = symbols_from_matches(&match_results, text, tree)
+            .into_iter()
+            // Exclude the parent itself.
+            .filter(|s| s.name != parent_name)
+            .collect();
+        if !child_symbols.is_empty() {
+            return Ok(child_symbols);
         }
     }
 

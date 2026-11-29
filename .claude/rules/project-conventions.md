@@ -57,7 +57,7 @@ Nextest config lives in `.config/nextest.toml`. Key settings:
 
 ## Edition 2024
 
-This crate uses Rust edition 2024 with MSRV 1.85.1 (see `Cargo.toml`). Key implications:
+This crate uses Rust edition 2024 with MSRV 1.100.1 (see `Cargo.toml`). Key implications:
 
 - Use `unsafe extern "C"` blocks for FFI declarations (not bare `extern "C"`). See `build.rs` line ~408.
 - `gen` is a reserved keyword -- do not use it as an identifier.
