@@ -7,8 +7,11 @@
 use std::path::PathBuf;
 use std::sync::Arc;
 
-use rmcp::model::*;
-use rmcp::{Error as McpError, ServerHandler, tool};
+use rmcp::handler::server::wrapper::Parameters;
+use rmcp::model::{
+    CallToolResult, ContentBlock, Implementation, ProtocolVersion, ServerCapabilities, ServerInfo,
+};
+use rmcp::{ErrorData as McpError, ServerHandler, tool, tool_handler, tool_router};
 use schemars::JsonSchema;
 use serde::Deserialize;
 use tokio::sync::Mutex;
@@ -157,7 +160,7 @@ fn nav_err(e: NavigationError) -> McpError {
 // Tool implementations
 // ---------------------------------------------------------------------------
 
-#[tool(tool_box)]
+#[tool_router]
 impl TreeSitterMcpServer {
     /// Parse a file and return the root AST node info.
     #[tool(
@@ -167,7 +170,7 @@ impl TreeSitterMcpServer {
     )]
     async fn parse_file(
         &self,
-        #[tool(aggr)] params: ParseFileParams,
+        Parameters(params): Parameters<ParseFileParams>,
     ) -> Result<CallToolResult, McpError> {
         let path = PathBuf::from(&params.path);
         let mut cache = self.cache.lock().await;
@@ -177,7 +180,7 @@ impl TreeSitterMcpServer {
         let info = ast_navigation::node_to_info(parsed.tree.root_node(), &parsed.text, None);
         let json = serde_json::to_string_pretty(&info)
             .map_err(|e| McpError::internal_error(e.to_string(), None))?;
-        Ok(CallToolResult::success(vec![Content::text(json)]))
+        Ok(CallToolResult::success(vec![ContentBlock::text(json)]))
     }
 
     /// Get the AST node at a specific position in the file.
@@ -188,7 +191,7 @@ impl TreeSitterMcpServer {
     )]
     async fn get_node_at_position(
         &self,
-        #[tool(aggr)] params: PositionParams,
+        Parameters(params): Parameters<PositionParams>,
     ) -> Result<CallToolResult, McpError> {
         let path = PathBuf::from(&params.path);
         let mut cache = self.cache.lock().await;
@@ -204,7 +207,7 @@ impl TreeSitterMcpServer {
         .map_err(nav_err)?;
         let json = serde_json::to_string_pretty(&info)
             .map_err(|e| McpError::internal_error(e.to_string(), None))?;
-        Ok(CallToolResult::success(vec![Content::text(json)]))
+        Ok(CallToolResult::success(vec![ContentBlock::text(json)]))
     }
 
     /// Get the scope context (enclosing scopes) at a position.
@@ -216,7 +219,7 @@ impl TreeSitterMcpServer {
     )]
     async fn get_scope(
         &self,
-        #[tool(aggr)] params: PositionParams,
+        Parameters(params): Parameters<PositionParams>,
     ) -> Result<CallToolResult, McpError> {
         let path = PathBuf::from(&params.path);
         let mut cache = self.cache.lock().await;
@@ -233,7 +236,7 @@ impl TreeSitterMcpServer {
         .map_err(nav_err)?;
         let json = serde_json::to_string_pretty(&scope)
             .map_err(|e| McpError::internal_error(e.to_string(), None))?;
-        Ok(CallToolResult::success(vec![Content::text(json)]))
+        Ok(CallToolResult::success(vec![ContentBlock::text(json)]))
     }
 
     /// Navigate from a position in a given direction.
@@ -245,7 +248,7 @@ impl TreeSitterMcpServer {
     )]
     async fn navigate(
         &self,
-        #[tool(aggr)] params: NavigateParams,
+        Parameters(params): Parameters<NavigateParams>,
     ) -> Result<CallToolResult, McpError> {
         let path = PathBuf::from(&params.path);
         let direction = parse_direction(&params.direction)?;
@@ -263,7 +266,7 @@ impl TreeSitterMcpServer {
         .map_err(nav_err)?;
         let json = serde_json::to_string_pretty(&info)
             .map_err(|e| McpError::internal_error(e.to_string(), None))?;
-        Ok(CallToolResult::success(vec![Content::text(json)]))
+        Ok(CallToolResult::success(vec![ContentBlock::text(json)]))
     }
 
     /// Run a tree-sitter S-expression query against a file.
@@ -272,7 +275,10 @@ impl TreeSitterMcpServer {
         description = "Run a tree-sitter S-expression query against a source file and return \
                         all pattern matches with their captured nodes."
     )]
-    async fn query(&self, #[tool(aggr)] params: QueryParams) -> Result<CallToolResult, McpError> {
+    async fn query(
+        &self,
+        Parameters(params): Parameters<QueryParams>,
+    ) -> Result<CallToolResult, McpError> {
         let path = PathBuf::from(&params.path);
         let mut cache = self.cache.lock().await;
         let parsed = cache
@@ -283,7 +289,7 @@ impl TreeSitterMcpServer {
                 .map_err(nav_err)?;
         let json = serde_json::to_string_pretty(&matches)
             .map_err(|e| McpError::internal_error(e.to_string(), None))?;
-        Ok(CallToolResult::success(vec![Content::text(json)]))
+        Ok(CallToolResult::success(vec![ContentBlock::text(json)]))
     }
 
     /// List all top-level symbols defined in a file.
@@ -294,7 +300,7 @@ impl TreeSitterMcpServer {
     )]
     async fn list_symbols(
         &self,
-        #[tool(aggr)] params: ListSymbolsParams,
+        Parameters(params): Parameters<ListSymbolsParams>,
     ) -> Result<CallToolResult, McpError> {
         let path = PathBuf::from(&params.path);
         let mut cache = self.cache.lock().await;
@@ -309,7 +315,7 @@ impl TreeSitterMcpServer {
         );
         let json = serde_json::to_string_pretty(&symbols)
             .map_err(|e| McpError::internal_error(e.to_string(), None))?;
-        Ok(CallToolResult::success(vec![Content::text(json)]))
+        Ok(CallToolResult::success(vec![ContentBlock::text(json)]))
     }
 
     /// Get the definition of a named symbol.
@@ -320,7 +326,7 @@ impl TreeSitterMcpServer {
     )]
     async fn get_definition(
         &self,
-        #[tool(aggr)] params: GetDefinitionParams,
+        Parameters(params): Parameters<GetDefinitionParams>,
     ) -> Result<CallToolResult, McpError> {
         let path = PathBuf::from(&params.path);
         let mut cache = self.cache.lock().await;
@@ -341,7 +347,7 @@ impl TreeSitterMcpServer {
         });
         let json = serde_json::to_string_pretty(&result)
             .map_err(|e| McpError::internal_error(e.to_string(), None))?;
-        Ok(CallToolResult::success(vec![Content::text(json)]))
+        Ok(CallToolResult::success(vec![ContentBlock::text(json)]))
     }
 
     /// List child symbols of a named parent symbol.
@@ -352,7 +358,7 @@ impl TreeSitterMcpServer {
     )]
     async fn get_children_of(
         &self,
-        #[tool(aggr)] params: GetChildrenOfParams,
+        Parameters(params): Parameters<GetChildrenOfParams>,
     ) -> Result<CallToolResult, McpError> {
         let path = PathBuf::from(&params.path);
         let mut cache = self.cache.lock().await;
@@ -369,7 +375,7 @@ impl TreeSitterMcpServer {
         .map_err(nav_err)?;
         let json = serde_json::to_string_pretty(&children)
             .map_err(|e| McpError::internal_error(e.to_string(), None))?;
-        Ok(CallToolResult::success(vec![Content::text(json)]))
+        Ok(CallToolResult::success(vec![ContentBlock::text(json)]))
     }
 }
 
@@ -377,28 +383,24 @@ impl TreeSitterMcpServer {
 // ServerHandler
 // ---------------------------------------------------------------------------
 
-#[tool]
+#[tool_handler]
 impl ServerHandler for TreeSitterMcpServer {
     fn get_info(&self) -> ServerInfo {
-        ServerInfo {
-            protocol_version: ProtocolVersion::V_2024_11_05,
-            capabilities: ServerCapabilities::builder()
-                .enable_tools()
-                .enable_tool_list_changed()
-                .build(),
-            server_info: Implementation {
-                name: "tree-sitter-mcp".into(),
-                version: env!("CARGO_PKG_VERSION").into(),
-            },
-            instructions: Some(
+        let capabilities = ServerCapabilities::builder()
+            .enable_tools()
+            .enable_tool_list_changed()
+            .build();
+        ServerInfo::new(capabilities)
+            .with_protocol_version(ProtocolVersion::V_2024_11_05)
+            .with_server_info(Implementation::new(
+                "tree-sitter-mcp",
+                env!("CARGO_PKG_VERSION"),
+            ))
+            .with_instructions(
                 "AST-aware code navigation using tree-sitter grammars. \
                  Supports 17+ languages. Use list_symbols for an overview, \
                  get_definition to read specific symbols, and query for \
-                 custom tree-sitter S-expression pattern matching."
-                    .into(),
-            ),
-        }
+                 custom tree-sitter S-expression pattern matching.",
+            )
     }
-
-    rmcp::tool_box!(@derive);
 }

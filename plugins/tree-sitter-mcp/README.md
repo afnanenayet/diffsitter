@@ -31,7 +31,7 @@ claude --plugin-dir ./plugins/tree-sitter-mcp
 
 The `SessionStart` hook automatically builds the `tree-sitter-mcp` binary on first use. This requires:
 
-- Rust toolchain (1.85.1+)
+- Rust toolchain (1.100.1+)
 - C/C++ compiler (for tree-sitter grammars)
 - Git submodules initialized (`git submodule update --init --recursive`)
 

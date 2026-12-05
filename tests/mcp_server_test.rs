@@ -2,10 +2,10 @@
 
 //! Integration tests for the MCP server module.
 //!
-//! The rmcp `#[tool(aggr)]` macro transforms method signatures on `TreeSitterMcpServer`,
-//! making direct calls fragile. Instead, we test:
+//! The tool methods on `TreeSitterMcpServer` are private and only reachable through
+//! the rmcp tool router. Instead of calling them directly, we test:
 //!
-//! 1. `get_info()` via the `ServerHandler` trait (plain method, no macro transformation).
+//! 1. `get_info()` via the `ServerHandler` trait.
 //! 2. The underlying `ast_navigation` functions through `ParseCache` wrapped in
 //!    `Arc<tokio::sync::Mutex<_>>`, mirroring the server's internal pattern exactly.
 

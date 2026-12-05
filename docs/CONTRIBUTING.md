@@ -133,7 +133,7 @@ cargo test --doc --all-features
 This matches what CI runs. Having these checks pass is a prerequisite for
 getting any PR merged.
 
-This project targets the latest stable version of `rustc` (MSRV 1.85.1).
+This project targets the latest stable version of `rustc` (MSRV 1.100.1).
 
 Note that if you update anything to do with the project config, you'll have to
 update the [sample config](../assets/sample_config.json5) as well to ensure

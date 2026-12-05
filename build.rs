@@ -1,5 +1,5 @@
 #[cfg(feature = "static-grammar-libs")]
-use anyhow::bail;
+use anyhow::{Result, bail};
 
 #[cfg(feature = "static-grammar-libs")]
 use thiserror::Error;
@@ -13,14 +13,11 @@ use rayon::prelude::*;
 #[cfg(feature = "static-grammar-libs")]
 use std::{
     env,
-    fmt::Display,
+    fmt::{Display, Write},
     fs,
     path::{Path, PathBuf},
     vec,
 };
-
-use anyhow::Result;
-use std::fmt::Write;
 
 /// Compilation information as it pertains to a tree-sitter grammar
 ///

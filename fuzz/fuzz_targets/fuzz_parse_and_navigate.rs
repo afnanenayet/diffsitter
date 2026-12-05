@@ -1,7 +1,7 @@
 #![no_main]
 
 use libdiffsitter::ast_navigation::{
-    get_node_at_position, get_scope, list_symbols, navigate, NavigationDirection,
+    NavigationDirection, get_node_at_position, get_scope, list_symbols, navigate,
 };
 use libdiffsitter::parse::{self, GrammarConfig};
 use libfuzzer_sys::fuzz_target;
@@ -52,18 +52,9 @@ fuzz_target!(|data: &[u8]| {
     let positions = [
         (start.row, start.column),
         (end.row, end.column),
-        (
-            (start.row + end.row) / 2,
-            (start.column + end.column) / 2,
-        ),
-        (
-            start.row + (end.row - start.row) / 4,
-            start.column,
-        ),
-        (
-            start.row + 3 * (end.row - start.row) / 4,
-            end.column,
-        ),
+        ((start.row + end.row) / 2, (start.column + end.column) / 2),
+        (start.row + (end.row - start.row) / 4, start.column),
+        (start.row + 3 * (end.row - start.row) / 4, end.column),
     ];
 
     for &(line, column) in &positions {

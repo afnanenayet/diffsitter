@@ -466,7 +466,7 @@ and/or post the log output of `diffsitter` (which you can do by adding the
 
 ### Prerequisites
 
-- **Rust toolchain** (MSRV 1.85.1, edition 2024) — install via [rustup](https://rustup.rs/)
+- **Rust toolchain** (MSRV 1.100.1, edition 2024) — install via [rustup](https://rustup.rs/)
 - **C99+ compiler** and **C++14+ compiler** — required to compile tree-sitter grammars (Apple Clang, GCC, or LLVM all work)
 - **Git submodules** initialized — the build compiles tree-sitter grammars from vendored sources in `grammars/`
 
