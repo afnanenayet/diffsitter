@@ -180,9 +180,15 @@ jobs:
         uses: dtolnay/rust-toolchain@stable
         with:
           targets: ${{ matrix.job.target }}
-      - uses: Swatinem/rust-cache@v2
+      - uses: kunobi-ninja/kache-action@061011817fd04b0e460f79d6bb3c115b1fc8f029 # v1
         with:
-          key: cd-${{ matrix.job.target }}
+          cache-key-prefix: kache-cd-${{ matrix.job.target }}
+          # tree-sitter grammars are compiled through the cc crate in build.rs.
+          # Skipped on Windows: kache swaps MSVC cl.exe for clang-cl there, and
+          # release binaries should keep being built with the stock toolchain.
+          cache-c-cpp: ${{ matrix.job.os != 'windows-latest' }}
+          # kache recommends a runner.temp cache dir on GitHub-hosted Windows
+          cache-dir: ${{ matrix.job.os == 'windows-latest' && format('{0}/kache', runner.temp) || '' }}
 
       - name: Install packages (macOS)
         if: matrix.job.os == 'macos-latest'

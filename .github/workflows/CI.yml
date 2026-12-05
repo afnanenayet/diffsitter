@@ -24,7 +24,13 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: rustfmt, clippy
-      - uses: Swatinem/rust-cache@v2
+      - uses: kunobi-ninja/kache-action@061011817fd04b0e460f79d6bb3c115b1fc8f029 # v1
+        with:
+          # tree-sitter grammars are compiled through the cc crate in build.rs
+          cache-c-cpp: true
+          pr-comment: false
+          # only main writes the cache; PRs restore from it
+          save-cache: ${{ github.ref_name == github.event.repository.default_branch }}
       - uses: taiki-e/install-action@v2
         with:
           tool: nextest
