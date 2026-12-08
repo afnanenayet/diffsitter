@@ -43,6 +43,48 @@ languages supported by tree-sitter.
 * Typescript/TSX
 * HCL
 
+## How it works
+
+`diffsitter` compares ordered syntax leaves rather than raw file lines or a
+full semantic graph:
+
+1. Tree-sitter parses each input with the grammar selected from its extension
+   or configured file associations.
+2. The syntax tree is flattened into leaf entries. Node-kind filters are
+   applied, whitespace is stripped by default, and each leaf is split into
+   Unicode graphemes by default. Both behaviors are configurable under
+   `input-processing`.
+3. The Myers diff algorithm computes a shortest edit script over those entries.
+   The implementation uses common-prefix/suffix trimming and a
+   divide-and-conquer middle-snake search; it is not an A* search over graph
+   differences or a direct tree-edit algorithm.
+4. The edit script is grouped into hunks and rendered as unified output or JSON.
+
+### Performance, good fits, and limitations
+
+The cost of diffing depends on the number of retained entries, not just file
+size. Grapheme splitting gives fine-grained highlights but increases entry
+count, memory use, and diff work. Setting `split-graphemes` to `false` can make
+large or generated files cheaper to process at the cost of less granular diffs.
+Node include/exclude filters can also reduce the work, but they change what the
+diff considers relevant.
+
+This approach is useful for localized code changes and formatting-only edits in
+supported languages. It has important limits:
+
+- Myers minimizes edits over the ordered entries it receives. It does not
+  infer renames, distinguish a moved block from a deletion plus insertion, or
+  understand refactorings beyond the grammar's leaf sequence.
+- Results depend on the grammar, node filters, and whether comments, strings,
+  and error nodes are retained. Malformed or generated source can therefore
+  produce noisier results than valid hand-written code.
+- A language without a configured grammar cannot be parsed by the normal AST
+  path. A configured fallback command may instead provide a text diff.
+- There is no universal performance number for "large files": results vary
+  with entry count and the size/distribution of edits. The Criterion benchmarks
+  in this repository cover parsing and AST navigation, not a representative
+  end-to-end diff corpus, so they should not be read as a diff-speed table.
+
 ## Examples
 
 Take the following files:
