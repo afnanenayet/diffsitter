@@ -26,9 +26,14 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: llvm-tools-preview
-      - uses: Swatinem/rust-cache@v2
+      - uses: kunobi-ninja/kache-action@061011817fd04b0e460f79d6bb3c115b1fc8f029 # v1
         with:
-          key: coverage
+          cache-key-prefix: kache-coverage
+          # tree-sitter grammars are compiled through the cc crate in build.rs
+          cache-c-cpp: true
+          pr-comment: false
+          # only main writes the cache; PRs restore from it
+          save-cache: ${{ github.ref_name == github.event.repository.default_branch }}
       - name: Install latest nextest release
         uses: taiki-e/install-action@nextest
       - name: Install cargo-llvm-cov
