@@ -180,7 +180,7 @@ jobs:
         uses: dtolnay/rust-toolchain@stable
         with:
           targets: ${{ matrix.job.target }}
-      - uses: kunobi-ninja/kache-action@061011817fd04b0e460f79d6bb3c115b1fc8f029 # v1
+      - uses: kunobi-ninja/kache-action@66f8e9fa2c4dc1d4e3e1b2018a2cd8161ae41288 # v1
         with:
           cache-key-prefix: kache-cd-${{ matrix.job.target }}
           # tree-sitter grammars are compiled through the cc crate in build.rs.
